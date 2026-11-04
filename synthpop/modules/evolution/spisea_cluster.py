@@ -89,6 +89,13 @@ class SpiseaCluster(EvolutionIsochrones,EvolutionInterpolator):
                                       -1.0,-0.75,-0.5,-0.25,0,0.25,0.5])
             self.log_age_list = np.linspace(5.0,10.3,54)
             self.log_age_list[0] = 5.01
+        elif spisea_evolution_name=='MergedFlameSkimmerRedDiamondbackMIST':
+            self.feh_list = np.array( [-4.0, -3.5, -3.0, -2.5, -2.0, -1.75, -1.5, 
+                                       -1.25, -1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5])
+            age_9gyr = np.log10(9.e9)
+            age_15gyr = np.log10(15.e9)
+            age_list = np.round(np.arange(5.0, 10.151, 0.05), 2)
+            self.log_age_list  = np.sort(np.append(age_list, [age_9gyr, age_15gyr]))
         elif spisea_evolution_name=='MergedBaraffePisaEkstromParsec':
             self.feh_list = np.array([0.0])
             self.log_age_list = np.linspace(6.0,10.1,83)
