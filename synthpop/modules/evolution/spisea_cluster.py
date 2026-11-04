@@ -109,9 +109,15 @@ class SpiseaCluster(EvolutionIsochrones,EvolutionInterpolator):
                 self.bbh_frac=1.0
                 self.bns_frac=1.0
                 Warning("Setting bbh_frac & bsn_frac to 1.0 to let COSMIC handle binary evolution.")
-            if spisea_atm_func_name != "get_merged_atmosphere_w_bb_supplement":
-                self.spisea_atm_func = spisea_atmospheres.get_merged_atmosphere_w_bb_supplement
-                Warning("Setting amosphere model to get_merged_atmosphere_w_bb_supplement for COSMIC.")
+            if spisea_atm_func_name not in ["get_merged_atmosphere_w_bb_supplement",
+                                            "get_merged_atmosphere_atlas_phoenix_sonora_w_bb_supplement"]:
+                try:
+                    # Try new combined atmosphere set first, but allow other if user has older version of SPISEA
+                    self.spisea_atm_func = spisea_atmospheres.get_merged_atmosphere_atlas_phoenix_sonora_w_bb_supplement
+                    Warning("Setting amosphere model to get_merged_atmosphere_atlas_phoenix_sonora_w_bb_supplement for COSMIC.")
+                except:
+                    self.spisea_atm_func = spisea_atmospheres.get_merged_atmosphere_w_bb_supplement
+                    Warning("Setting amosphere model to get_merged_atmosphere_w_bb_supplement for COSMIC.")
             self.spisea_wd_atm_func = None
         else:
             raise ValueError("Invalid SPISEA evolution_model. Only MISTv1,  MergedBaraffePisaEkstromParsec,"
