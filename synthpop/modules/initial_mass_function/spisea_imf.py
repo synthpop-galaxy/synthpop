@@ -59,5 +59,5 @@ class SpiseaImf(InitialMassFunction):
             self.max_mass = self.spisea_imf._mass_limits[-1]
 
     def imf(self, m: Union[np.ndarray, float]) -> Union[np.ndarray, float]:
-        raise NotImplementedError("SpiseaImf cannot be used by StarGenerator.")
-        #return self.spisea_imf.xi(m)
+        #raise NotImplementedError("SpiseaImf cannot be used by StarGenerator.")
+        return self.spisea_imf.xi(m)

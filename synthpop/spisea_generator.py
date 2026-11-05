@@ -23,6 +23,7 @@ import pdb
 import pandas as pd
 from astropy.table import vstack
 from multiprocessing import Pool
+import warnings
 
 # Local Imports
 # used to allow running as main and importing to another script
@@ -110,9 +111,13 @@ class SpiseaGenerator(StarGenerator):
             if (self.imf_module.spisea_multiplicity is None) and (self.mult_module is None):
                 pass
             # Re-initialize IMF module with proper multiplicity if needed
-            elif (self.imf_module.spisea_multiplicity is None) and (self.mult_module.multiplicity_name=='SpiseaMultiplicity'):
-                self.imf_module.spisea_imf = getattr(spisea_imf, self.imf_module.spisea_imf_name)(
+            elif (self.imf_module.spisea_multiplicity is None) and (self.mult_module.name=='SpiseaMultiplicity'):
+                try:
+                    self.imf_module.spisea_imf = getattr(spisea_imf, self.imf_module.spisea_imf_name)(
                             massLimits=np.array([self.imf_module.min_mass, self.imf_module.max_mass]), 
+                            multiplicity=self.mult_module.spisea_multiplicity, **self.imf_module.spisea_imf_kwargs)
+                except:
+                    self.imf_module.spisea_imf = getattr(spisea_imf, self.imf_module.spisea_imf_name)(
                             multiplicity=self.mult_module.spisea_multiplicity, **self.imf_module.spisea_imf_kwargs)
         else:
             raise ValueError("Invalid IMF for SPISEA Generator; must use Kroupa, PiecewisePowerlaw, or SpiseaImf")

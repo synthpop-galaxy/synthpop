@@ -2,7 +2,7 @@
 
     "MANDATORY":{
         "name_for_output":"",
-        "model_name":"Huston2026"
+        "model_name":"Brooke_Patlak_2027"
     },
 
     "SIGHTLINES":{
@@ -10,7 +10,7 @@
         "l_set_type":null,
         "b_set":null,
         "b_set_type": null,
-        "field_shape": "circle",
+        "field_shape": "box",
         "field_scale": null,
         "field_scale_unit": "deg"
     },
@@ -61,9 +61,12 @@
     },
 
     "ISOCHRONE_INTERPOLATION":{
-        "evolution_class": {"name":"SpiseaCluster"},
+        "evolution_class": {"name":"SpiseaCluster", 
+                            "spisea_evolution_name":"MergedFlameSkimmerRedDiamondbackMIST",
+                            "spisea_atm_func_name":"get_merged_atmosphere_atlas_phoenix_sonora",
+                            "spisea_evolution_kwargs":{}},
         "ifmr_kwargs": {"name":"SpiseaIfmr", "spisea_ifmr_name":"IFMR_N20_Sukhbold"},
-        "multiplicity_kwargs": {"name":"SpiseaMultiplicity", "spisea_multiplicity_name":"MultiplicityResolvedOffner"}
+        "multiplicity_kwargs": {"name":"SpiseaMultiplicity", "spisea_multiplicity_name":"MultiplicityResolvedOffner2023"}
         },
 
     "PHOTOMETRIC_OUTPUTS":{
