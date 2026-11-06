@@ -66,7 +66,8 @@
                             "spisea_atm_func_name":"get_merged_atmosphere_atlas_phoenix_sonora",
                             "spisea_evolution_kwargs":{}},
         "ifmr_kwargs": {"name":"SpiseaIfmr", "spisea_ifmr_name":"IFMR_N20_Sukhbold"},
-        "multiplicity_kwargs": {"name":"SpiseaMultiplicity", "spisea_multiplicity_name":"MultiplicityResolvedOffner2023"}
+        "multiplicity_kwargs": {"name":"SpiseaMultiplicity", "spisea_multiplicity_name":"MultiplicityResolvedOffner2023",
+                                "spisea_multiplicity_kwargs":{"companion_max":true}}
         },
 
     "PHOTOMETRIC_OUTPUTS":{
