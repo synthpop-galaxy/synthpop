@@ -106,6 +106,8 @@ class PopsyclePostProcessing(PostProcessing):
         if system_df['isMultiple'].any():
             map = system_df.set_index('system_idx')['iMass'].squeeze()
             companion_df['zams_mass_prim'] = companion_df['system_idx'].map(map)  # Primary star mass tracked in companion dataframe
+        else:
+            companion_df['zams_mass_prim'] = 0
 
         # Translate extinction to Ebv extinction
         if not self.model.populations[0].extinction.A_or_E_type=="E(B-V)":
