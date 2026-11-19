@@ -15,6 +15,26 @@ from ._age import Age
 class Exponential(Age):
     """
     Exponential age distribution generator
+
+    Attributes
+    ----------
+    gamma : float
+        power law index
+    low_bound : float [Gyr]
+        minimum age
+    high_bound : float [Gyr]
+        maximum age
+
+    Methods
+    -------
+    __init__(self, kwargs) : None
+        initialize the age class and set its parameters
+    draw_random_age(self, N: int or None = None) : np.ndarray, float
+        return random age(s) from the distribution
+    average_age(self) : float
+        return the average age
+    maximum_age(self) : float
+        return the maximum age of the population
     """
 
     def __init__(

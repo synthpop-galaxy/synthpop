@@ -14,6 +14,24 @@ from ._age import Age
 class Uniform(Age):
     """
     Uniform age distribution generator
+
+    Attributes
+    ----------
+    low_bound : float [Gyr]
+        minimum age
+    high_bound : float [Gyr]
+        maximum age
+
+    Methods
+    -------
+    __init__(self, kwargs) : None
+        initialize the age class and set its parameters
+    draw_random_age(self, N: int or None = None) : np.ndarray, float
+        return random age(s) from the distribution
+    average_age(self) : float
+        return the average age
+    maximum_age(self) : float
+        return the maximum age of the population
     """
 
     def __init__(self, low_bound: float = 1e-4,

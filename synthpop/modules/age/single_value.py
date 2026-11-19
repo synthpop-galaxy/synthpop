@@ -13,6 +13,22 @@ from ._age import Age
 class SingleValue(Age):
     """
     Single age generator
+
+    Attributes
+    ----------
+    age_value : float [Gyr]
+        age for the single-age population
+
+    Methods
+    -------
+    __init__(self, kwargs) : None
+        initialize the age class and set its parameters
+    draw_random_age(self, N: int or None = None) : np.ndarray, float
+        return random age(s) from the distribution
+    average_age(self) : float
+        return the average age
+    maximum_age(self) : float
+        return the maximum age of the population
     """
 
     def __init__(self, age_value: float = 10.0, **kwargs):

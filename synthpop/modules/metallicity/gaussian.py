@@ -23,9 +23,9 @@ class Gaussian(Metallicity):
         the mean metallicity in [Fe/H] for the Gaussian distribution
     std : float [[Fe/H]]
         the standard deviation of metallicity in [Fe/H] for the Gaussian distribution
-    lower_bound : float [[FE/H]] 
+    lower_bound : float [[Fe/H]] 
         lower limit for truncation of the distribution
-    upper_bound : float [[FE/H]] 
+    upper_bound : float [[Fe/H]] 
         upper limit for truncation of the distribution
 
     Methods
