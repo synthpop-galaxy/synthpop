@@ -308,7 +308,7 @@
         "med_abs_frac_err": 0.0015425609698443922,
         "max_abs_frac_err": 0.00894449285457032
     },
-    "euclid_vis": {
+    "euclid_VIS": {
         "colors": [
             "roman_wfi_f062-roman_wfi_f087-abs"
         ],
