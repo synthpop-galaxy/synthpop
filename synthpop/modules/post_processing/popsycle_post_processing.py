@@ -55,18 +55,21 @@ class PopsyclePostProcessing(PostProcessing):
         Converts DataFrame into format needed for input to PopSyCLE as a replacement
         for Galaxia, saving the file to the set file name + '_psc.h5'.
         """
+        mag_col_ext=''
+        if self.model.parms.obsmag:
+            mag_col_ext='_app'
 
         # Collect column names
         self.synthpop_mag_cols = self.model.parms.bands
         if self.model.parms.star_generator=='SpiseaGenerator':
-            self.mag_cols = [f[2:]+'_app'  for f in self.synthpop_mag_cols] # strip out the leading 'm_'
-            self.mag_cols_bin = [f+'_app' for f in self.synthpop_mag_cols]
+            self.mag_cols = [f[2:]+mag_col_ext  for f in self.synthpop_mag_cols] # strip out the leading 'm_'
+            self.mag_cols_bin = [f+mag_col_ext for f in self.synthpop_mag_cols]
         else:
             # TODO might wanna genericize this at some point.....
             from ..evolution.mist import get_spisea_obs_str
             from spisea.synthetic import get_filter_col_name
-            self.mag_cols_bin = [get_filter_col_name(get_spisea_obs_str(f))+'_app'  for f in self.synthpop_mag_cols]
-            self.mag_cols = [f[2:]+'_app' for f in self.mag_cols_bin]
+            self.mag_cols_bin = [get_filter_col_name(get_spisea_obs_str(f))+mag_col_ext  for f in self.synthpop_mag_cols]
+            self.mag_cols = [f[2:]+mag_col_ext for f in self.mag_cols_bin]
 
         for i in range(len(self.synthpop_mag_cols)):
             if self.mag_cols[i].startswith('bessell_'):
