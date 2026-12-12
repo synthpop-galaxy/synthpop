@@ -59,14 +59,14 @@ class PopsyclePostProcessing(PostProcessing):
         # Collect column names
         self.synthpop_mag_cols = self.model.parms.bands
         if self.model.parms.star_generator=='SpiseaGenerator':
-            self.mag_cols = [f[2:] for f in self.synthpop_mag_cols] # strip out the leading 'm_'
-            self.mag_cols_bin = self.synthpop_mag_cols.copy()
+            self.mag_cols = [f[2:]+'_app'  for f in self.synthpop_mag_cols] # strip out the leading 'm_'
+            self.mag_cols_bin = [f+'_app' for f in self.synthpop_mag_cols]
         else:
             # TODO might wanna genericize this at some point.....
             from ..evolution.mist import get_spisea_obs_str
             from spisea.synthetic import get_filter_col_name
-            self.mag_cols_bin = [get_filter_col_name(get_spisea_obs_str(f))  for f in self.synthpop_mag_cols]
-            self.mag_cols = [f[2:] for f in self.mag_cols_bin]
+            self.mag_cols_bin = [get_filter_col_name(get_spisea_obs_str(f))+'_app'  for f in self.synthpop_mag_cols]
+            self.mag_cols = [f[2:]+'_app' for f in self.mag_cols_bin]
 
         for i in range(len(self.synthpop_mag_cols)):
             if self.mag_cols[i].startswith('bessell_'):
@@ -76,8 +76,8 @@ class PopsyclePostProcessing(PostProcessing):
                 self.mag_cols[i] = self.mag_cols[i].replace('ukirt_', 'ubv_')
 
         self.synthpop_ext_cols = ['A_'+f for f in self.synthpop_mag_cols]
-        self.ext_cols = ['A_'+f for f in self.mag_cols]
-        self.ext_cols_bin = ['A_'+f for f in self.mag_cols_bin]
+        self.ext_cols = ['A_'+f[:-4] for f in self.mag_cols]
+        self.ext_cols_bin = ['A_'+f[:-4] for f in self.mag_cols_bin]
 
         if self.multiplicity == None:
             companion_df = pd.DataFrame(columns=synthpop_nonmag_bin_cols + synthpop_nonmag_cols)  # Empty Dataframe for operations if singles only
@@ -158,11 +158,17 @@ class PopsyclePostProcessing(PostProcessing):
                             'log_g':'logg', 'Mass':'mass', 'Fe/H_initial':'metallicity',
                             'eccentricity':'e'}, inplace=True, errors='ignore')
 
+        # switch to Galaxia's heliocentric coordinate system
+        system_df["vx"] -= self.model.parms.sun.u
+        system_df["vy"] -= self.model.parms.sun.v
+        system_df["vz"] -= self.model.parms.sun.w
+        system_df['px'] -= self.model.parms.sun.x 
+        system_df['py'] -= self.model.parms.sun.y
+        system_df['pz'] -= self.model.parms.sun.z
+
+        # un-log luminosity and temperature
         system_df['L'] = 10**system_df['L']  # Delogging teff and L
         system_df['teff'] = 10**system_df['teff']
-        system_df['px'] -= self.model.populations[0].sun.x 
-        system_df['py'] -= self.model.populations[0].sun.y
-        system_df['pz'] -= self.model.populations[0].sun.z
         companion_df['L'] = 10**companion_df['L']
         companion_df['teff'] = 10**companion_df['teff']
 
