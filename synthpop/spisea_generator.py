@@ -178,6 +178,10 @@ class SpiseaGenerator(StarGenerator):
             bin_ages = self.evolution_module.log_age_list[comb_bins[:,0]]
             bin_mhs = self.mh_list[comb_bins[:,1]]
             bins2d = np.transpose([bin_ages, bin_mhs, comb_bin_cts])
+
+        ifmr_input = None
+        if self.ifmr_module is not None:
+            ifmr_input = self.ifmr_module.spisea_ifmr
         
         # Serial case
         if self.n_proc==1:
@@ -194,7 +198,7 @@ class SpiseaGenerator(StarGenerator):
                                        np.min(min_mass), max_mass,
                                        self.evolution_module.bands_obs_str,
                                        self.imf_module.spisea_imf,
-                                       self.ifmr_module.get('spisea_ifmr'),
+                                       ifmr_input,
                                        self.spisea_dir, props,
                                        self.evolution_module.bands,
                                        self.evolution_module.bbh_frac,
