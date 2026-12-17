@@ -109,11 +109,11 @@ class SpiseaCluster(EvolutionIsochrones,EvolutionInterpolator):
                 self.bbh_frac=1.0
                 self.bns_frac=1.0
                 Warning("Setting bbh_frac & bsn_frac to 1.0 to let COSMIC handle binary evolution.")
-            if spisea_atm_func_name not in ["get_merged_atmosphere_w_bb_supplement",
-                                            "get_merged_atmosphere_atlas_phoenix_sonora_w_bb_supplement"]:
+            if spisea_atm_func_name not in ["get_merged_atmosphere_v1bb",
+                                            "get_merged_atmosphere_v3bb"]:
                 try:
                     # Try new combined atmosphere set first, but allow other if user has older version of SPISEA
-                    self.spisea_atm_func = spisea_atmospheres.get_merged_atmosphere_atlas_phoenix_sonora_w_bb_supplement
+                    self.spisea_atm_func = spisea_atmospheres.get_merged_atmosphere_v3bb
                     Warning("Setting amosphere model to get_merged_atmosphere_atlas_phoenix_sonora_w_bb_supplement for COSMIC.")
                 except:
                     self.spisea_atm_func = spisea_atmospheres.get_merged_atmosphere_w_bb_supplement
