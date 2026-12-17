@@ -194,7 +194,7 @@ class SpiseaGenerator(StarGenerator):
                                        np.min(min_mass), max_mass,
                                        self.evolution_module.bands_obs_str,
                                        self.imf_module.spisea_imf,
-                                       self.ifmr_module.spisea_ifmr,
+                                       self.ifmr_module.get('spisea_ifmr'),
                                        self.spisea_dir, props,
                                        self.evolution_module.bands,
                                        self.evolution_module.bbh_frac,
