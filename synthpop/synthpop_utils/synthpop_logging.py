@@ -41,10 +41,6 @@ class SynthpopLogger(logging.Logger):
         self.stream_logger = logging.StreamHandler()
         self.stream_logger.setLevel(level)
 
-        # create debug handler
-        self.debugger = logging.FileHandler(debug_file)
-        self.debugger.setLevel(logging.DEBUG)
-
         # Create the logging formatter
         self.file_formatter = logging.Formatter('%(relativeCreated)d - %(message)s')
         self.stream_formatter = logging.Formatter(' %(relativeCreated)d - %(message)s')
@@ -53,8 +49,22 @@ class SynthpopLogger(logging.Logger):
         # Add the stream handler to the logger object
         self.stream_logger.setFormatter(self.stream_formatter)
         self.addHandler(self.stream_logger)
-        # add debugger to
-        self.debugger.setFormatter(self.debug_formatter)
+
+        # Create debug handler with fallback if debug_file is not writable
+        try:
+            self.debugger = logging.FileHandler(debug_file)
+            self.debugger.setLevel(logging.DEBUG)
+            self.debugger.setFormatter(self.debug_formatter)
+        except (PermissionError, OSError):
+            # Option A: Fall back to a per-user/temp file
+            # fallback_file = os.path.join(tempfile.gettempdir(), f"synthpop_{os.getpid()}.logfile.log")
+            # self.debugger = logging.FileHandler(fallback_file)
+            # self.debugger.setLevel(logging.DEBUG)
+            # self.debugger.setFormatter(self.debug_formatter)
+
+            # Option B: Silently disable debug file logging
+            self.debugger = logging.NullHandler()
+
         self.addHandler(self.debugger)
 
         # Set a flag to indicate whether file logging is enabled or not
