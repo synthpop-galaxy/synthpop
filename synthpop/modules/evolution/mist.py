@@ -380,20 +380,22 @@ class MIST(EvolutionIsochrones, CharonInterpolator):
                     isochrones[file_met] = df[use_columns].copy()
                 else:
                     isochrones[file_met][use_columns] = df[use_columns]
+
+        full_isos = pd.concat(isochrones.values())
                     
         if self.photsys is not None:
             for band in self.bands:
                 if self.mag_system_conversions.loc[band, 'system'] == self.photsys_dict[band]:
                     continue
                 elif self.mag_system_conversions.loc[band, 'system'] == 'Vega':
-                    isochrones[file_met][band] += self.mag_system_conversions[f'mag(Vega/{self.photsys_dict[band]})']
+                    full_isos[band] += self.mag_system_conversions[f'mag(Vega/{self.photsys_dict[band]})'][band]
                 elif (self.mag_system_conversions.loc[band, 'system'] == 'AB') and (self.photsys_dict[band]=='Vega'):
-                    isochrones[file_met][band] -= self.mag_system_conversions[f'mag(Vega/AB)']
+                    full_isos[band] -= self.mag_system_conversions[f'mag(Vega/AB)'][band]
                 elif (self.mag_system_conversions.loc[band, 'system'] == 'AB') and (self.photsys_dict[band]=='ST'):
-                    isochrones[file_met][band] -= self.mag_system_conversions[f'mag(Vega/AB)']
-                    isochrones[file_met][band] += self.mag_system_conversions[f'mag(Vega/ST)']
+                    full_isos[band] -= self.mag_system_conversions[f'mag(Vega/AB)'][band]
+                    full_isos[band] += self.mag_system_conversions[f'mag(Vega/ST)'][band]
 
-        return pd.concat(isochrones.values())
+        return full_isos
 
     @staticmethod
     def get_columns(filename):
