@@ -58,6 +58,37 @@ class SpiseaImf(InitialMassFunction):
         if self.max_mass is None:
             self.max_mass = self.spisea_imf._mass_limits[-1]
 
+        self.spisea_imf.normalize(1e4)
+
     def imf(self, m: Union[np.ndarray, float]) -> Union[np.ndarray, float]:
         #raise NotImplementedError("SpiseaImf cannot be used by StarGenerator.")
         return self.spisea_imf.xi(m)
+
+    def average_mass(self,
+            min_mass: Union[np.ndarray, float, None] = None,
+            max_mass: Union[float, None] = None
+            ) -> float:
+        """
+        Returns the average mass for the IMF
+        """
+        num = self.spisea_imf.int_mxi(min_mass,max_mass)[0]
+        denom = self.spisea_imf.int_xi(min_mass,max_mass)[0]
+        return num/denom
+
+    def draw_random_mass(
+            self,
+            min_mass: Union[np.ndarray, float, None] = None,
+            max_mass: Union[float, None] = None,
+            N: Union[float, None] = None
+            ) -> Union[np.ndarray, float]:
+        masses = self.spisea_imf._draw_primary_masses(N)
+        while np.any((masses<min_mass) | (masses>max_mass)):
+            bad_idxs = ((masses<min_mass) | (masses>max_mass))
+            new_masses = self.spisea_imf._draw_primary_masses(np.sum(bad_idxs))
+            masses[bad_idxs] = new_masses
+
+        return masses
+
+
+
+
