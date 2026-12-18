@@ -165,9 +165,9 @@ class ExtinctionEstimator(PostProcessing):
             with open(f"{EVOLUTION_DIR}/mist_filter_obs_strs.json") as f:
                 mist_obsstrs = json.load(f)
             if "2MASS_Ks" in systems:
-                systems.loc[:,"K213"] = systems['2MASS_Ks']
+                systems.loc[:,"K213"] = systems['2MASS_Ks'].copy()
                 if companions is not None:
-                    companions.loc[:,"K213"] = companions['2MASS_Ks']
+                    companions.loc[:,"K213"] = companions['2MASS_Ks'].copy()
                 warnings.warn("K213 missing from MISTv1, estimating from 2MASS_Ks.")
                 self.model.parms.eff_wavelengths['K213'] = self.model.parms.eff_wavelengths['2MASS_Ks']
                 self.model.parms.photsys_dict["K213"] = self.model.parms.photsys_dict["2MASS_Ks"]
@@ -179,9 +179,9 @@ class ExtinctionEstimator(PostProcessing):
                 if "K213" not in self.bands_tmp:
                     self.bands_tmp += ["K213"]
             elif "VISTA_Ks" in systems:
-                systems.loc[:,"K213"] = systems['VISTA_Ks']
+                systems.loc[:,"K213"] = systems['VISTA_Ks'].copy()
                 if companions is not None:
-                    companions.loc[:,"K213"] = companions['VISTA_Ks']
+                    companions.loc[:,"K213"] = companions['VISTA_Ks'].copy()
                 warnings.warn("K213 missing from MISTv1, estimating from VISTA_Ks.")
                 self.model.parms.eff_wavelengths['K213'] = self.model.parms.eff_wavelengths['VISTA_Ks']
                 self.model.parms.photsys_dict["K213"] = self.model.parms.photsys_dict["VISTA_Ks"]
