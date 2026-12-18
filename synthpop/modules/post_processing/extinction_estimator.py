@@ -145,11 +145,11 @@ class ExtinctionEstimator(PostProcessing):
     def convert_mags_to_ab(self, ext_est_dict):
         #pdb.set_trace()
         for i, f in enumerate(self.full_filter_list_obs_str):
-            if self.model.parms.photsys_dict[self.model.parms.bands[i]] == 'AB':
+            if self.model.parms.photsys_dict[self.bands_tmp[i]] == 'AB':
                 pass
-            elif self.model.parms.photsys_dict[self.model.parms.bands[i]] == 'Vega':
+            elif self.model.parms.photsys_dict[self.bands_tmp[i]] == 'Vega':
                 ext_est_dict[self.full_filter_list[i]] += self.photsys_convert['AB'][f]
-            elif self.model.parms.photsys_dict[self.model.parms.bands[i]] == 'ST':
+            elif self.model.parms.photsys_dict[self.bands_tmp[i]] == 'ST':
                 ext_est_dict[self.full_filter_list[i]] -= self.photsys_convert['ST'][f]
                 ext_est_dict[self.full_filter_list[i]] += self.photsys_convert['AB'][f]
         return ext_est_dict 
@@ -160,7 +160,10 @@ class ExtinctionEstimator(PostProcessing):
         """
 
         # Catch case where we don't have K213 and need to swap in 2MASS_Ks
+        self.bands_tmp = self.model.parms.bands.copy()
         if 'W146' in systems:
+            with open(f"{EVOLUTION_DIR}/mist_filter_obs_strs.json") as f:
+                mist_obsstrs = json.load(f)
             if "2MASS_Ks" in systems:
                 systems.loc[:,"K213"] = systems['2MASS_Ks']
                 if companions is not None:
@@ -168,7 +171,13 @@ class ExtinctionEstimator(PostProcessing):
                 warnings.warn("K213 missing from MISTv1, estimating from 2MASS_Ks.")
                 self.model.parms.eff_wavelengths['K213'] = self.model.parms.eff_wavelengths['2MASS_Ks']
                 self.model.parms.photsys_dict["K213"] = self.model.parms.photsys_dict["2MASS_Ks"]
-                self.model.parms.bands += ["K213"]
+                if (self.model.parms.photsys_dict["W146"] == 'AB') & (self.model.parms.photsys_dict["2MASS_Ks"]=='Vega'):
+                    systems.loc[:,"K213"] += self.photsys_convert['AB'][mist_obsstrs["K213"]]
+                    if companions is not None:
+                        companions.loc[:,"K213"] += self.photsys_convert['AB'][mist_obsstrs["K213"]]
+                    self.model.parms.photsys_dict["K213"] = "AB"
+                if "K213" not in self.bands_tmp:
+                    self.bands_tmp += ["K213"]
             elif "VISTA_Ks" in systems:
                 systems.loc[:,"K213"] = systems['VISTA_Ks']
                 if companions is not None:
@@ -176,18 +185,27 @@ class ExtinctionEstimator(PostProcessing):
                 warnings.warn("K213 missing from MISTv1, estimating from VISTA_Ks.")
                 self.model.parms.eff_wavelengths['K213'] = self.model.parms.eff_wavelengths['VISTA_Ks']
                 self.model.parms.photsys_dict["K213"] = self.model.parms.photsys_dict["VISTA_Ks"]
-                self.model.parms.bands += ["K213"]
+                if (self.model.parms.photsys_dict["W146"] == 'AB') & (self.model.parms.photsys_dict["VISTA_Ks"]=='Vega'):
+                    systems.loc[:,"K213"] += self.photsys_convert['AB'][mist_obsstrs["K213"]]
+                    if companions is not None:
+                        companions.loc[:,"K213"] += self.photsys_convert['AB'][mist_obsstrs["K213"]]
+                    self.model.parms.photsys_dict["K213"] = "AB"
+                if "K213" not in self.bands_tmp:
+                    self.bands_tmp += ["K213"]
 
         # Set up filter sets
         if self.model.parms.star_generator=='SpiseaGenerator':
             from spisea.synthetic import get_obs_str
-            self.full_filter_list_obs_str = [get_obs_str(f) for f in self.model.parms.bands]
+            self.full_filter_list_obs_str = [get_obs_str(f) for f in self.bands_tmp]
         else:
-            with open(f"{EVOLUTION_DIR}/mist_filter_obs_strs.json") as f:
-                mist_obsstrs = json.load(f)
-            self.full_filter_list_obs_str = [mist_obsstrs[f]  for f in self.model.parms.bands]
+            try: 
+                mist_obsstrs
+            except:
+                with open(f"{EVOLUTION_DIR}/mist_filter_obs_strs.json") as f:
+                    mist_obsstrs = json.load(f)
+            self.full_filter_list_obs_str = [mist_obsstrs[f]  for f in self.bands_tmp]
         self.full_filter_list = [f.replace(',','_')  for f in self.full_filter_list_obs_str]
-        self.correct_mag_cols = self.model.parms.bands
+        self.correct_mag_cols = self.bands_tmp
         self.filter_list = [f for f in self.full_filter_list if (f in self.fit_dict.keys())]
         if len(self.filter_list)<len(self.full_filter_list):
             not_in_cor_list = [f for f in self.full_filter_list if (f not in self.filter_list)]
@@ -209,7 +227,7 @@ class ExtinctionEstimator(PostProcessing):
         # Do systems in normal case
         if (companions is None) or (not self.model.parms.combine_system_mags):
             # Get absolute mags for extinction estimator
-            for i,f in enumerate(self.model.parms.bands):
+            for i,f in enumerate(self.bands_tmp):
                 if self.model.parms.obsmag:
                     ext_est_dict[self.full_filter_list[i]] = (systems[f].to_numpy() - 
                         5*np.log10(100*systems['Dist'].to_numpy()) - \
@@ -241,7 +259,7 @@ class ExtinctionEstimator(PostProcessing):
             ext_est_dict['A_Ks'] = A_Ks_comps
             Dist_series = pd.Series(systems['Dist'].to_numpy(), index=systems['system_idx'].to_numpy())
             # Convert needed mags back to absolute
-            for i,f in enumerate(self.model.parms.bands):
+            for i,f in enumerate(self.bands_tmp):
                 if f in companions:
                     if self.model.parms.obsmag:
                         abs_mag_f = (companions[f].to_numpy() - 
@@ -268,7 +286,7 @@ class ExtinctionEstimator(PostProcessing):
         if (companions is not None) and (self.model.parms.combine_system_mags):
             prim_abs_mags = systems[['system_idx','n_companions', 'A_Ks']].copy()
             # Get absolute mags, calculating if needed
-            for i,f in enumerate(self.model.parms.bands):
+            for i,f in enumerate(self.bands_tmp):
                 if self.model.parms.obsmag:
                     abs_mag_f = (systems[f].to_numpy() - 
                         5*np.log10(100*systems['Dist'].to_numpy()) - \
@@ -302,7 +320,7 @@ class ExtinctionEstimator(PostProcessing):
             if self.model.parms.obsmag and self.model.parms.combine_system_mags:
                 systems = combine_system_mags(systems, companions, self.correct_mag_cols)
                 
-        for sp_f in self.model.parms.bands:
+        for sp_f in self.bands_tmp:
             if f'A_{sp_f}' not in systems:
                 systems.loc[:, f'A_{sp_f}'] = self.model.populations[0].extinction.Alambda_Amap(
                             self.model.parms.eff_wavelengths[sp_f]) * A_Ks/AKs_Amap
