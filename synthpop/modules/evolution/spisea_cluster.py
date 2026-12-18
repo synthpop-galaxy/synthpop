@@ -114,7 +114,7 @@ class SpiseaCluster(EvolutionIsochrones,EvolutionInterpolator):
                 try:
                     # Try new combined atmosphere set first, but allow other if user has older version of SPISEA
                     self.spisea_atm_func = spisea_atmospheres.get_merged_atmosphere_v3bb
-                    Warning("Setting amosphere model to get_merged_atmosphere_atlas_phoenix_sonora_w_bb_supplement for COSMIC.")
+                    Warning("Setting amosphere model to get_merged_atmosphere_v3bb.")
                 except:
                     self.spisea_atm_func = spisea_atmospheres.get_merged_atmosphere_w_bb_supplement
                     Warning("Setting amosphere model to get_merged_atmosphere_w_bb_supplement for COSMIC.")
